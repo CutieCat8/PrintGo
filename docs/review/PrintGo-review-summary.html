@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintGo - สรุปงานของซีสำหรับรีวิวโค้ด</title>
+<style>
+:root{--navy:#12284C;--orange:#F26B21;--bg:#f6f7fb;--card:#fff;--ink:#1c2433;--mute:#5d6b82;--line:#dde2ec;--ok:#1a7f4b;--warn:#b45309;--code:#eef1f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif}
+header{background:var(--navy);color:#fff;padding:36px 20px}
+header .w,main{max-width:980px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:28px}
+header p{margin:0;color:#c9d3e6}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .w{max-width:980px;margin:0 auto;padding:8px 20px;display:flex;gap:6px;flex-wrap:wrap}
+nav a{font-size:14px;color:var(--navy);text-decoration:none;padding:4px 10px;border-radius:99px;background:var(--code)}
+nav a:hover{background:var(--orange);color:#fff}
+main{padding:20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:18px 0}
+h2{margin:0 0 12px;color:var(--navy);font-size:22px;border-left:5px solid var(--orange);padding-left:10px}
+h3{margin:20px 0 6px;font-size:17px;color:var(--navy)}
+p{margin:8px 0}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font:13.5px Consolas,monospace}
+pre{background:#101a2e;color:#e6ecf8;padding:14px;border-radius:8px;overflow:auto;font:13px/1.5 Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-weight:600}
+td:first-child{white-space:nowrap}
+.tbl{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--code);color:var(--navy);margin-right:4px}
+.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.box{background:#fff7f0;border:1px solid #f6c9a6;border-radius:8px;padding:10px 14px;margin:12px 0}
+.good{background:#eefaf3;border-color:#b5e3c9}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q b{color:var(--navy)}
+ul{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
+@media(max-width:600px){section{padding:16px}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>PrintGo - สรุปงานของซี (Veerachit)</h1>
+<p>Tech lead / ดูแลโครงสร้างระบบ ฐานข้อมูล การล็อกอิน LINE และการจัดส่ง · เตรียมสำหรับรีวิวโค้ด · อัปเดต 13 พ.ย. 2026</p>
+</div></header>
+<nav><div class="w">
+<a href="#role">หน้าที่</a><a href="#done">งานที่ทำ</a><a href="#db">ออกแบบ Database</a><a href="#files">การเก็บไฟล์</a><a href="#auth">Auth/สิทธิ์</a><a href="#line">LINE</a><a href="#delivery">จัดส่ง/Grab</a><a href="#qa">คำถามที่น่าจะโดน</a><a href="#honest">ข้อจำกัดที่ต้องพูดตรงๆ</a>
+</div></nav>
+<main>
+
+<section id="role">
+<h2>1. หน้าที่ของผมในทีม</h2>
+<p>PrintGo คือระบบสั่งปริ้นผ่าน LINE OA เดียว รองรับหลายร้านปริ้น ลูกค้าส่งไฟล์ เลือกร้าน ร้านยืนยันราคา ลูกค้าจ่าย ร้านปริ้น แล้วรับเองหรือเรียกไรเดอร์ ทีมมี 4 คน แบ่งโฟลเดอร์กันชัดเจน (ตามตารางใน <code>CLAUDE.md</code>)</p>
+<div class="tbl"><table>
+<tr><th>คน</th><th>ดูแล</th></tr>
+<tr><td><b>ซี (ผม)</b></td><td>รากของระบบ: <code>supabase/**</code> (schema, seed, migration), <code>src/lib/db</code>, <code>src/lib/auth</code>, <code>src/lib/line</code>, <code>src/lib/delivery</code>, <code>src/lib/push</code>, <code>src/lib/errors.ts</code>, <code>src/proxy.ts</code>, หน้า login/auth, <code>scripts/</code>, CI (<code>.github/</code>), เอกสารกลาง <code>docs/</code></td></tr>
+<tr><td>พลุ</td><td>Business logic ฝั่งเซิร์ฟเวอร์: API ลูกค้า/ร้าน, state machine <code>transition()</code>, pricing, ระบบไฟล์ (<code>src/lib/domain/**</code>)</td></tr>
+<tr><td>อาร์ม</td><td>การเงิน: PromptPay, SlipOK, หน้าแอดมิน, ตั้งค่าร้าน, migration ธุรกรรมการเงิน</td></tr>
+<tr><td>ยูริ</td><td>หน้าจอทั้งหมด (LIFF ลูกค้า, แดชบอร์ดร้าน), UI components, mock API</td></tr>
+</table></div>
+<p>สรุปสั้น: <b>ผมทำ "ฐาน" ที่ทุกคนยืนบน</b> คือ database, ระบบยืนยันตัวตน, การเชื่อม LINE, การจัดส่ง, CI และดูแลการ merge/deploy ของทั้งทีม ส่วนตรรกะธุรกิจและหน้าจอเป็นของคนอื่น</p>
+</section>
+
+<section id="done">
+<h2>2. สิ่งที่ผมทำไปแล้ว (ไล่ตามฟีเจอร์)</h2>
+<div class="tbl"><table>
+<tr><th>ฟีเจอร์</th><th>ทำอะไร</th><th>เทคนิคหลัก</th></tr>
+<tr><td>Z1 โครงโปรเจกต์</td><td>สร้างแอป โครงโฟลเดอร์ การตั้งค่า lint/typecheck/test</td><td>Next.js 16 (App Router), TypeScript, ESLint, Prettier, Vitest</td></tr>
+<tr><td>Z2 Database</td><td>ออกแบบ schema ทั้งระบบ 17 ตาราง 15 enum + seed ตัวอย่าง + สคริปต์ db</td><td>Postgres (Supabase), migration SQL, constraint, index, RLS (หัวข้อ 3)</td></tr>
+<tr><td>ApiError / types</td><td>รูปแบบ error กลางของ API, type ของตารางทั้งหมด, helper แปลง <code>snake_case</code> ↔ <code>camelCase</code></td><td>Zod schema ใช้เป็น type, <code>fromDb/toDb</code></td></tr>
+<tr><td>Z3 ล็อกอิน</td><td>ลูกค้าล็อกอินด้วย LINE, ร้าน/แอดมินล็อกอินด้วยอีเมล magic link, สคริปต์ make-admin</td><td>LIFF ID token verify, Supabase Auth, <code>@supabase/ssr</code>, proxy ของ Next.js 16</td></tr>
+<tr><td>Z4 LINE webhook</td><td>รับ event จาก LINE, ตรวจลายเซ็น, กันซ้ำ</td><td>HMAC-SHA256 + <code>timingSafeEqual</code>, ตาราง <code>webhook_events</code></td></tr>
+<tr><td>Z5 Rich menu</td><td>สคริปต์ตั้งเมนูล่างของ LINE OA</td><td>LINE Messaging API</td></tr>
+<tr><td>CI</td><td>รัน lint, typecheck, test, build ทุก push และ PR</td><td>GitHub Actions (job <code>check</code>)</td></tr>
+<tr><td>Z7 จัดส่งแบบ manual</td><td>ขอราคา/สร้างงานส่ง/อัปเดตสถานะ โดยแอดมินจองไรเดอร์เอง (ใช้เดโม)</td><td>Provider pattern: <code>DeliveryProvider</code> interface + <code>ManualProvider</code>, สูตรระยะทาง haversine</td></tr>
+<tr><td>Z11 GrabExpress</td><td>Provider ตัวที่สองสำหรับเรียก Grab อัตโนมัติ + webhook รับสถานะ</td><td>OAuth2 client_credentials, token cache, retry เมื่อ 401, webhook ตรวจ header + idempotent</td></tr>
+<tr><td>งาน lead</td><td>merge งานเพื่อน, ใช้ migration ขึ้น production, deploy Vercel, ตั้งค่า LINE/LIFF/Supabase Auth, ทำ Figma wireframe ให้ยูริ</td><td>Git, <code>gh</code> CLI, Vercel CLI, Supabase CLI</td></tr>
+</table></div>
+<p>ผมมี commit ประมาณ 33 อัน จากทั้งทีม ~87 อัน (นับจาก <code>git shortlog</code>)</p>
+</section>
+
+<section id="db">
+<h2>3. การออกแบบ Database (ส่วนสำคัญ)</h2>
+<p>ไฟล์หลัก: <code>supabase/migrations/20261110100632_init_schema.sql</code> (344 บรรทัด) ใช้ Postgres บน Supabase ผมเป็นคนออกแบบ schema นี้ทั้งหมด ส่วน migration <code>atomic_order_finance</code> เป็นของอาร์ม (เพิ่มฟังก์ชัน <code>transition_order_finance</code> ให้เปลี่ยนสถานะ+เงินใน transaction เดียว) ผมรีวิวและ apply ขึ้น production ให้</p>
+
+<h3>3.1 หลักการที่ใช้ตลอด</h3>
+<ul>
+<li><b>เงินเป็นจำนวนเต็ม "สตางค์" เสมอ</b> (<code>integer</code>, 1 บาท = 100) ไม่ใช้ float เพราะ 0.1+0.2 ใน float ไม่เท่า 0.3 ทุกคอลัมน์เงินมี <code>check (... >= 0)</code> กันค่าติดลบ แปลงเป็นบาทตอนแสดงผลที่เดียว (<code>formatBaht</code>)</li>
+<li><b>ใช้ enum ของ Postgres</b> แทน text สำหรับค่าที่มีชุดจำกัด (สถานะออเดอร์ ประเภทกระดาษ ฯลฯ) DB จึงปฏิเสธค่าที่ไม่รู้จักเอง ไม่ต้องพึ่งโค้ดอย่างเดียว</li>
+<li><b>Primary key เป็น <code>uuid</code></b> (<code>gen_random_uuid()</code>) เดาเลขถัดไปไม่ได้ ปลอดภัยกว่า id รันเลขเวลาโชว์ใน URL ส่วนเลขที่คนอ่าน (PG-0001) แยกเป็น <code>order_no</code></li>
+<li><b>เวลาเป็น <code>timestamptz</code></b> ทั้งหมด (เก็บเป็น UTC แสดงผลเป็นเวลาไทยฝั่งแอป)</li>
+<li><b>ใส่ constraint ใน DB ไม่ใช่แค่ใน validation ของโค้ด</b> เพื่อให้ข้อมูลผิดเข้าไม่ได้แม้โค้ดมีบั๊ก</li>
+</ul>
+
+<h3>3.2 Enum ทั้งหมด (15 ตัว)</h3>
+<div class="tbl"><table>
+<tr><th>enum</th><th>ค่า</th></tr>
+<tr><td>order_status</td><td>submitted, awaiting_payment, paid, printing, ready, courier_requested, in_transit, completed, rejected, cancelled, expired</td></tr>
+<tr><td>fulfillment</td><td>pickup, delivery</td></tr>
+<tr><td>color_mode / paper / sides</td><td>bw|color · A4|A3 · single|double</td></tr>
+<tr><td>shop_status</td><td>pending, active, suspended (แอดมินอนุมัติร้านที่ <code>/admin/shops</code>)</td></tr>
+<tr><td>payment_status / payment_verifier</td><td>pending, pending_review, verified, rejected · slipok, admin</td></tr>
+<tr><td>delivery_provider_name / delivery_status</td><td>manual, grab · pending_admin, booked, in_transit, delivered, failed, cancelled</td></tr>
+<tr><td>message_sender, settlement_status, refund_status, role, service_unit</td><td>customer|shop|system · pending|paid · pending|paid · shop|admin · per_set|per_order</td></tr>
+</table></div>
+
+<h3>3.3 ตารางแบ่งเป็นกลุ่ม</h3>
+<div class="tbl"><table>
+<tr><th>กลุ่ม</th><th>ตาราง</th><th>สิ่งที่ออกแบบไว้</th></tr>
+<tr><td>คน</td><td><code>customers</code>, <code>shops</code>, <code>profiles</code></td><td>ลูกค้าอ้างด้วย <code>line_user_id</code> (unique) ไม่มีรหัสผ่าน · ร้านมีพิกัด <code>lat/lng</code> (check ช่วง -90..90, -180..180) · <code>profiles</code> ผูก <code>auth.users</code> ของ Supabase กับ role และร้าน</td></tr>
+<tr><td>ตั้งค่าร้าน</td><td><code>shop_hours</code>, <code>shop_pricing_rules</code>, <code>shop_discount_tiers</code>, <code>shop_services</code></td><td>เวลาเปิด-ปิดรายวัน (0-6), ราคาต่อหน้าแยกตาม สี×กระดาษ×หน้า-หลัง (unique ครบชุด), ส่วนลดตามจำนวนหน้า, บริการเสริม (ราคา null = "ตามตกลง")</td></tr>
+<tr><td>ออเดอร์</td><td><code>orders</code>, <code>order_files</code>, <code>order_services</code></td><td>หัวใจของระบบ (อธิบายด้านล่าง)</td></tr>
+<tr><td>เงิน</td><td><code>payments</code>, <code>settlements</code>, <code>refunds</code></td><td>การชำระ (เก็บ path สลิป), เงินที่ต้องโอนให้ร้าน, การคืนเงิน</td></tr>
+<tr><td>ส่งของ</td><td><code>deliveries</code></td><td>1 ออเดอร์ : 1 งานส่ง (<code>order_id unique</code>) เก็บ provider, รหัสอ้างอิงจาก Grab, สถานะ, tracking url</td></tr>
+<tr><td>สื่อสาร</td><td><code>messages</code>, <code>push_subscriptions</code></td><td>แชทต่อออเดอร์ (ยาว 1-1000 ตัวอักษร), การสมัคร Web Push ของร้าน</td></tr>
+<tr><td>ระบบ</td><td><code>webhook_events</code></td><td>บันทึก id ของ webhook ที่ประมวลผลแล้ว กันทำซ้ำ</td></tr>
+</table></div>
+
+<h3>3.4 ตาราง <code>orders</code> (ตัวที่ซับซ้อนที่สุด)</h3>
+<ul>
+<li><b>สถานะ</b>: คอลัมน์ <code>status</code> เป็น enum 11 ค่า เปลี่ยนผ่านฟังก์ชัน <code>transition()</code> เท่านั้น (กฎของทีม) ไม่มีใครเขียน <code>update orders set status</code> ตรงๆ</li>
+<li><b>ราคาแยกเป็นส่วน</b>: <code>print_subtotal_satang</code> + <code>platform_fee_satang</code> + <code>delivery_fee_satang</code> = <code>total_satang</code> บังคับด้วย check constraint <code>orders_total_adds_up</code> ถ้าตัวเลขไม่บวกกันลงตัว DB ปฏิเสธการเขียน</li>
+<li><b>ราคายังไม่มี = null ทั้งกลุ่ม</b>: constraint <code>orders_price_fields_set_together</code> บังคับให้ subtotal/fee/total เป็น null พร้อมกันหรือมีค่าพร้อมกัน (กรณีร้านยังไม่กรอกราคา ซึ่งเกิดเมื่อ <code>requires_manual_price = true</code>)</li>
+<li><b>ค่า estimated แยกจากค่าจริง</b>: <code>estimated_print_satang</code> / <code>estimated_services_satang</code> คือราคาประเมินตอนส่งออเดอร์ ส่วนราคาจริงร้านเป็นคนยืนยัน</li>
+<li><b>ส่งของต้องมีปลายทางครบ</b>: constraint <code>orders_delivery_needs_destination</code> ถ้า <code>fulfillment = 'delivery'</code> ต้องมีที่อยู่ พิกัด ชื่อและเบอร์ผู้รับ</li>
+<li><b>เวลา</b>: <code>response_deadline</code> (ร้านต้องตอบก่อนเวลานี้), <code>payment_deadline</code>, <code>ready_in_minutes</code> (5-2880), <code>estimated_ready_at</code>, <code>paid_at</code>, <code>completed_at</code> → ใช้ให้ cron หมดอายุออเดอร์อัตโนมัติ</li>
+<li><b>รหัสรับของ</b>: <code>pickup_code</code> เป็น text แต่ check ด้วย regex <code>^[0-9]{4,5}$</code></li>
+<li><b>เลขออเดอร์ที่คนอ่าน</b>: <code>order_no</code> (เช่น PG-0010) ได้จาก <code>sequence</code> + ฟังก์ชัน <code>next_order_no()</code> เป็น default ของคอลัมน์ ใช้ sequence เพื่อให้ไม่ซ้ำแม้มีคนสั่งพร้อมกัน (ต่างจากการ <code>max()+1</code> ที่ชนกันได้) เกิน 9999 จะกลายเป็น PG-10000 (เพราะ <code>lpad</code> จะตัดเลขยาว จึงใช้ <code>case</code>)</li>
+<li><b>trigger</b> <code>set_updated_at</code> อัปเดต <code>updated_at</code> อัตโนมัติ (บน <code>orders</code> และ <code>deliveries</code>)</li>
+</ul>
+
+<h3>3.5 ความสัมพันธ์ (ER แบบข้อความ)</h3>
+<pre>customers 1──* orders *──1 shops 1──* shop_hours / shop_pricing_rules
+                 │                │         shop_discount_tiers / shop_services
+                 │                └──* profiles (role=shop) *──1 auth.users
+                 ├──* order_files  (ไฟล์ที่ลูกค้าอัปโหลด; มี copies, สี, กระดาษ, หน้า ต่อไฟล์)
+                 ├──* order_services (snapshot บริการเสริมตอนสั่ง ──> order_files เมื่อเป็น per_set)
+                 ├──* payments     (ได้ verified สูงสุด 1 รายการต่อออเดอร์)
+                 ├──* messages
+                 ├──1 deliveries   (order_id unique)
+                 ├──1 settlements  (order_id unique, เงินโอนให้ร้าน)
+                 └──1 refunds      (order_id unique)</pre>
+
+<h3>3.6 การตัดสินใจออกแบบที่คุยได้เวลาโดนถาม</h3>
+<ul>
+<li><b>ทำไม <code>order_services</code> เป็น snapshot?</b> เก็บ <code>name</code>, <code>unit</code>, <code>unit_price_satang</code> ไว้ในแถวเอง ถ้าร้านแก้ราคาบริการทีหลัง ออเดอร์เก่าต้องไม่เปลี่ยนราคา (<code>shop_service_id</code> เป็น <code>on delete set null</code> ลบบริการต้นทางได้โดยประวัติไม่หาย)</li>
+<li><b>บริการแบบ per_set ต้องชี้ไฟล์</b>: constraint <code>order_services_file_iff_per_set</code> ใช้ตรรกะ "ถ้าและต่อเมื่อ" (<code>(unit='per_set') = (order_file_id is not null)</code>) คิดเป็นต่อชุดต้องบอกว่าไฟล์ไหน คิดต่อออเดอร์ห้ามชี้ไฟล์</li>
+<li><b>จ่ายได้ครั้งเดียว</b>: <code>unique index payments_one_verified_per_order ... where status='verified'</code> เป็น partial unique index ออเดอร์หนึ่งมี payment ที่ verified ได้ 1 แถว ต่อให้ webhook/คน กดซ้ำพร้อมกัน DB ก็กันให้ ส่วน payment ที่ถูกปฏิเสธมีกี่แถวก็ได้ (ลูกค้าส่งสลิปใหม่ได้)</li>
+<li><b>สลิปซ้ำ</b>: <code>payments.slip_ref</code> เป็น unique กันสลิปใบเดียวถูกใช้จ่ายสองออเดอร์</li>
+<li><b>คืนเงินและโอนร้านทำซ้ำไม่ได้</b>: <code>refunds.order_id</code> และ <code>settlements.order_id</code> unique ฝั่งโค้ดจึงเขียนแบบ idempotent ได้ (insert ซ้ำ = ชน constraint = รู้ว่าเคยทำแล้ว)</li>
+<li><b>ร้านกับ role</b>: constraint <code>profiles_shop_iff_shop_role</code> บอกว่า role=shop ต้องมี <code>shop_id</code> และ role=admin ห้ามมี กันบัญชีที่สถานะกำกวม</li>
+<li><b>Partial index</b>: <code>orders_response_deadline_idx ... where status='submitted'</code> และ <code>orders_payment_deadline_idx ... where status='awaiting_payment'</code> งาน cron ที่กวาดออเดอร์หมดเวลาสนใจแค่ออเดอร์ที่ยังรออยู่ index จึงเล็กและเร็ว ไม่ต้องสแกนออเดอร์เก่าทั้งหมด</li>
+<li><b>Index อื่น</b>: <code>(shop_id, status)</code> สำหรับคิวของร้าน, <code>(customer_id, created_at desc)</code> สำหรับประวัติลูกค้า, <code>(order_id, created_at)</code> สำหรับแชท, partial index ข้อความที่ยังไม่อ่าน</li>
+<li><b>ลบแบบไหน</b>: ตารางตั้งค่าร้านใช้ <code>on delete cascade</code> (ลบร้านแล้วลบตั้งค่าตาม) ส่วนตารางที่เกี่ยวกับเงินและออเดอร์ <b>ไม่ cascade</b> เพื่อไม่ให้ประวัติการเงินหายโดยไม่ตั้งใจ</li>
+</ul>
+
+<h3>3.7 ความปลอดภัยระดับ Database</h3>
+<ul>
+<li><b>เปิด RLS ทุกตาราง แต่ไม่เขียน policy</b> = ใครก็เข้าตารางผ่านกุญแจฝั่งเบราว์เซอร์ไม่ได้เลย</li>
+<li>ผม <code>revoke all</code> จาก role <code>anon</code> และ <code>authenticated</code> ทั้งตารางปัจจุบันและตารางที่จะสร้างในอนาคต (<code>alter default privileges</code>) แล้ว <code>grant</code> ให้เฉพาะ <code>service_role</code> ซึ่งเป็นกุญแจที่อยู่ฝั่งเซิร์ฟเวอร์เท่านั้น</li>
+<li>การตรวจสิทธิ์ว่า "ใครเห็นออเดอร์ไหน" ทำในโค้ด API ผ่าน <code>requireCustomer / requireShop / requireAdmin</code> (ลูกค้าเห็นเฉพาะของตัวเอง ร้านเห็นเฉพาะร้านตัวเอง แอดมินเห็นทั้งหมด)</li>
+<li>ฟังก์ชัน <code>next_order_no()</code> ถูก revoke จาก public เหลือเฉพาะ service role และตั้ง <code>search_path = ''</code> (กันการแอบสลับ schema)</li>
+<li><b>ข้อแลกเปลี่ยนที่ควรยอมรับ</b>: เพราะใช้ service role (ข้าม RLS) ความถูกต้องของสิทธิ์จึงขึ้นกับโค้ดทุก endpoint ถ้าลืมเรียก <code>require*</code> ข้อมูลรั่วได้ ผมจึงทำให้เป็นกฎของทีมและมี test ของชั้น auth</li>
+</ul>
+
+<h3>3.8 Test ของ schema</h3>
+<p><code>src/lib/db/migration.test.ts</code> อ่านไฟล์ migration มา parse แล้วเทียบกับ type ใน <code>types.ts</code> (Zod) เพื่อให้ schema กับ type ของโค้ดไม่เพี้ยนจากกัน (ผม format ไฟล์ SQL เป็น "หนึ่งคอลัมน์ต่อบรรทัด" เพื่อให้ parse ได้) และมี <code>atomicFinance.integration.test.ts</code> สำหรับฟังก์ชันของอาร์ม (<b>ยังไม่เคยรันกับ DB จริง</b> ดูหัวข้อ 9)</p>
+</section>
+
+<section id="files">
+<h2>4. เก็บไฟล์ใน Database ไหม? (ตอบสั้น: ไม่เก็บ)</h2>
+<div class="box good"><b>ไฟล์จริง (PDF/รูป) ไม่อยู่ใน Postgres</b> อยู่ใน <b>Supabase Storage</b> (ที่เก็บไฟล์แบบ object storage ใช้ S3 อยู่ข้างหลัง) ส่วนใน database เก็บแค่ "ที่อยู่ของไฟล์" เป็นข้อความ (<code>text</code>) กับข้อมูลอธิบายไฟล์</div>
+
+<h3>4.1 ทำไมไม่เก็บไฟล์ใน DB (เช่นคอลัมน์ <code>bytea</code>)</h3>
+<ul>
+<li>ไฟล์ละไม่เกิน 20 MB หลายไฟล์ต่อออเดอร์ ทำให้ DB บวม backup ช้า และ query ช้าลง</li>
+<li>Storage ออกแบบมาเพื่อไฟล์ใหญ่ มี CDN/signed URL ให้ใช้ DB ไม่มี</li>
+<li>ลบไฟล์เก่าได้โดยไม่แตะข้อมูลธุรกรรม</li>
+</ul>
+
+<h3>4.2 ตาราง <code>order_files</code> เก็บอะไรบ้าง</h3>
+<div class="tbl"><table>
+<tr><th>คอลัมน์</th><th>type</th><th>ความหมาย / constraint</th></tr>
+<tr><td>id</td><td>uuid</td><td>PK</td></tr>
+<tr><td>order_id</td><td>uuid FK → orders</td><td>ไฟล์นี้อยู่ออเดอร์ไหน</td></tr>
+<tr><td>storage_path</td><td>text</td><td>ที่อยู่ในบัคเก็ต เช่น <code>order-files/{orderId}/{uuid}-{ชื่อ}.pdf</code></td></tr>
+<tr><td>original_name</td><td>text</td><td>ชื่อไฟล์เดิมที่ลูกค้าตั้ง (ภาษาไทยได้) ใช้แสดงผลให้ร้านเห็นเท่านั้น</td></tr>
+<tr><td>mime</td><td>text + check</td><td>เฉพาะ <code>application/pdf</code>, <code>image/jpeg</code>, <code>image/png</code></td></tr>
+<tr><td>size_bytes</td><td>integer, &gt; 0</td><td>ขนาดไฟล์</td></tr>
+<tr><td>page_count</td><td>integer, &gt;= 1</td><td>จำนวนหน้า ใช้คิดราคา (นับฝั่งลูกค้าด้วย pdf.js)</td></tr>
+<tr><td>color, paper, sides</td><td>enum</td><td>ตั้งค่าปริ้น "ต่อไฟล์" (ขาวดำ/สี, A4/A3, หน้าเดียว/สองหน้า)</td></tr>
+<tr><td>copies</td><td>integer 1-99</td><td>จำนวนชุด</td></tr>
+<tr><td>deleted_at</td><td>timestamptz null</td><td>ใส่เวลาเมื่อไฟล์ใน Storage ถูกลบแล้ว (แถวยังอยู่เป็นประวัติ ไม่ลบแถวจริง)</td></tr>
+</table></div>
+<p>ใน <code>payments.slip_path</code> (สลิปโอนเงิน) และ <code>settlements.proof_path</code> (หลักฐานโอนให้ร้าน) ก็ใช้แนวเดียวกัน คือเก็บ path เป็น <code>text</code> ไม่เก็บไฟล์</p>
+
+<h3>4.3 บัคเก็ต (ตั้งใน migration)</h3>
+<div class="tbl"><table>
+<tr><th>bucket</th><th>เก็บอะไร</th><th>ขนาดสูงสุด</th><th>ชนิดไฟล์</th></tr>
+<tr><td>order-files</td><td>ไฟล์ที่ลูกค้าจะปริ้น</td><td>20 MB</td><td>PDF, JPG, PNG</td></tr>
+<tr><td>payment-slips</td><td>สลิปโอนเงิน</td><td>5 MB</td><td>JPG, PNG</td></tr>
+<tr><td>settlement-proofs</td><td>หลักฐานโอนเงินให้ร้าน</td><td>5 MB</td><td>PDF, JPG, PNG</td></tr>
+</table></div>
+<p><b>ทุกบัคเก็ต private</b> (<code>public = false</code>) จำกัดขนาดและชนิดไฟล์ที่ชั้นบัคเก็ตเอง ต่อให้โค้ดตรวจพลาดก็ยังมีด่านที่สอง</p>
+
+<h3>4.4 ไหลของไฟล์ (flow)</h3>
+<pre>1) ลูกค้าเลือกไฟล์ในหน้า LIFF
+2) เรียก POST /api/liff/uploads/sign  (ส่งแค่ ชื่อ, mime, ขนาด ไม่ส่งตัวไฟล์)
+   เซิร์ฟเวอร์ตรวจด้วย Zod (ชนิด/ขนาด/จำนวน) แล้วสร้าง "signed upload URL"
+   path = order-files/pending/{customerId}/{uuid}-{ชื่อปลอดภัย}.pdf
+3) เบราว์เซอร์ลูกค้าอัปโหลดไฟล์ "ตรงเข้า Storage" ด้วย URL นั้น (ไม่ผ่านเซิร์ฟเวอร์เรา)
+4) ตอนสร้างออเดอร์: เซิร์ฟเวอร์ย้ายไฟล์ pending/ -> order-files/{orderId}/ แล้ว insert แถว order_files
+5) ร้านเปิดไฟล์ผ่าน "signed URL อายุสั้น" ที่เซิร์ฟเวอร์สร้างให้ (หลังตรวจว่าเป็นออเดอร์ของร้านนั้น)
+6) cron ลบไฟล์: ออเดอร์จบแล้ว 7 วัน -> ลบจาก Storage แล้ว set deleted_at
+                  ไฟล์ค้างใน pending/ เกิน 24 ชั่วโมง -> ลบ</pre>
+<h3>4.5 รายละเอียดที่ตั้งใจทำ</h3>
+<ul>
+<li><b>ชื่อไฟล์ใน Storage ปลอดภัย</b> (<code>sanitizeStorageName</code>): เหลือแค่ A-Z a-z 0-9 . _ - + uuid นำหน้า นามสกุลมาจาก mime ที่อนุญาตเท่านั้น ไม่เชื่อชื่อที่ลูกค้าส่ง (กันอัปโหลด .html ปลอมเป็น PDF และกัน path traversal เช่น <code>../</code>) ส่วนชื่อจริงภาษาไทยเก็บใน <code>original_name</code> แยกต่างหาก และตัดอักขระควบคุม/bidi override ออกก่อนแสดงผล</li>
+<li><b>แยกโฟลเดอร์ pending ต่อลูกค้า</b> (<code>pending/{customerId}/</code>) และมีฟังก์ชัน <code>isPendingPathOf</code> ตรวจว่าไฟล์เป็นของลูกค้าคนนั้นจริงก่อนผูกเข้าออเดอร์ กันลูกค้าเอา path ของคนอื่นมาใส่ออเดอร์ตัวเอง</li>
+<li><b>ตรวจ path ก่อนใช้เสมอ</b> (<code>toObjectKey</code>): ปฏิเสธ segment ว่าง, <code>.</code>, <code>..</code>, backslash, control char</li>
+<li><b>cleanup ทำซ้ำได้ปลอดภัย</b>: ลบไฟล์ก่อนแล้วค่อย mark <code>deleted_at</code> (ถ้าลบสำเร็จแต่ mark พลาด รอบหน้าลบซ้ำได้ ไม่ error) อ่านทีละหน้าแบบ keyset (<code>id &gt; lastId</code>) ไม่ดึงออเดอร์ทั้งหมดมาในครั้งเดียว และไม่ลบ pending path ที่มีออเดอร์ชี้อยู่ (กรณีย้ายไฟล์ค้างครึ่งทาง)</li>
+<li><b>PDPA/ความเป็นส่วนตัว</b>: ร้านดาวน์โหลดไปปริ้นได้ (ตัดสินใจ D20) ระบบลบเฉพาะสำเนาที่เราเก็บ ไม่รวมสำเนาที่ร้านโหลดไปแล้ว ร้านไม่เห็นชื่อ/เบอร์ผู้รับและรหัสรับของ (บังคับที่ชั้น API)</li>
+</ul>
+<p class="warn">หมายเหตุ: ระบบไฟล์ (<code>src/lib/domain/files</code>) เขียนโดยพลุ ผมออกแบบ schema/บัคเก็ต/นโยบายความปลอดภัย ที่ส่วนนี้ใช้ ถ้าโดนถามโค้ดฝั่ง cleanup/sign ให้บอกว่าพลุเป็นเจ้าของ แต่ผมอธิบายหลักการได้ทั้งหมด</p>
+</section>
+
+<section id="auth">
+<h2>5. ระบบยืนยันตัวตนและสิทธิ์ (Z3)</h2>
+<ul>
+<li><b>ลูกค้า</b>: ล็อกอินผ่าน LINE (LIFF) ฝั่งเซิร์ฟเวอร์ตรวจ ID token กับ LINE แล้วหาหรือสร้างแถว <code>customers</code> ด้วย <code>line_user_id</code> ไม่มีรหัสผ่านให้รั่ว</li>
+<li><b>ร้านและแอดมิน</b>: Supabase Auth แบบ magic link ทางอีเมล หลังล็อกอินดูตาราง <code>profiles</code> ว่า role อะไร ร้านต้องสถานะ <code>active</code> (แอดมินอนุมัติแล้ว) ถึงเข้าคิวงานได้ ร้านที่ยัง <code>pending</code> เข้าได้แค่หน้าสมัคร/ตั้งค่า</li>
+<li><b>ตัวช่วยตรวจสิทธิ์</b>: <code>requireCustomer</code>, <code>requireShop</code>, <code>requireAdmin</code> เรียกต้นทุก endpoint</li>
+<li><b>Session</b>: <code>@supabase/ssr</code> เก็บ session ใน cookie, <code>src/proxy.ts</code> (ชื่อใหม่ของ middleware ใน Next.js 16) refresh session ให้</li>
+<li><b>สคริปต์ <code>make-admin</code></b>: ตั้งผู้ใช้ให้เป็นแอดมิน (เพิ่มแถวใน <code>profiles</code>) เพราะไม่มีหน้าสมัครแอดมินโดยตั้งใจ</li>
+<li><b>ปัญหาที่เจอจริง</b>: ลิงก์ magic link เด้งไป <code>localhost:3000</code> สาเหตุคือค่า Site URL ใน Supabase ยังเป็น localhost ไม่ใช่โค้ด แก้ที่ Supabase Auth &gt; URL Configuration</li>
+</ul>
+</section>
+
+<section id="line">
+<h2>6. การเชื่อม LINE (Z4, Z5)</h2>
+<ul>
+<li><b>ตรวจลายเซ็น webhook</b>: LINE ส่ง header <code>x-line-signature</code> เป็น HMAC-SHA256 ของ body ด้วย channel secret ผมคำนวณซ้ำแล้วเทียบด้วย <code>timingSafeEqual</code> (เทียบแบบเวลาคงที่ กัน timing attack) ถ้าไม่ตรงตอบ 401</li>
+<li><b>กันซ้ำ</b>: ใช้ <code>claimWebhookEvent(id, source)</code> = insert id ลง <code>webhook_events</code> ถ้าชน unique (รหัส Postgres <code>23505</code>) แปลว่าเคยประมวลผลแล้ว ข้ามไป ใช้ unique constraint เป็นตัวตัดสิน จึงปลอดภัยแม้มาสองชุดพร้อมกัน (ไม่ใช่ "select แล้วค่อย insert" ที่แข่งกันได้)</li>
+<li><b>Rich menu</b>: สคริปต์ <code>scripts/setup-richmenu.mjs</code> ตั้งเมนูล่างของ LINE OA</li>
+<li><b>ส่งข้อความ</b>: <code>src/lib/line/client.ts</code> เรียก Messaging API. <span class="warn">ส่วนแจ้งสถานะลูกค้า (<code>notify()</code> + Flex message) ยังเป็น stub (Z6)</span></li>
+</ul>
+</section>
+
+<section id="delivery">
+<h2>7. ระบบจัดส่ง (Z7 manual + Z11 Grab)</h2>
+<h3>7.1 Provider pattern</h3>
+<p>กำหนด interface <code>DeliveryProvider</code> (<code>name</code>, <code>getQuote</code>, <code>create</code>, <code>cancel</code>) แล้วมีผู้ให้บริการสลับได้ผ่าน env <code>DELIVERY_PROVIDER</code> = <code>manual</code> (ค่าเริ่มต้น) หรือ <code>grab</code> ส่วนอื่นของระบบเรียกผ่าน <code>getDeliveryProvider()</code> ไม่ต้องรู้ว่าเป็นใคร ข้อดีคือของนอกที่ยังต่อไม่ได้ (Grab) ไม่ขวางการเดโม</p>
+<ul>
+<li><b>ManualProvider</b>: คิดค่าส่งประมาณจากระยะทาง (haversine) แล้วให้แอดมินจองไรเดอร์เองและกรอกสถานะที่หน้าแอดมิน → เรียก <code>applyDeliveryUpdate</code></li>
+<li><b>createDeliveryForOrder</b>: เรียกซ้ำได้ปลอดภัย (ถ้ามีแถวอยู่แล้วคืนตัวเดิม, <code>deliveries.order_id</code> เป็น unique)</li>
+</ul>
+<h3>7.2 GrabProvider</h3>
+<ul>
+<li>OAuth2 <code>client_credentials</code> ขอ token (อายุราว 7 วัน) เก็บ cache ในหน่วยความจำ รีเฟรชก่อนหมด 60 วินาที ถ้าเจอ 401 ขอ token ใหม่แล้วลองซ้ำหนึ่งครั้ง</li>
+<li>สถานะ Grab (QUEUEING, ALLOCATING, PICKING_UP, IN_DELIVERY, COMPLETED, CANCELED, FAILED ฯลฯ) map เป็น <code>delivery_status</code> ของเรา สถานะที่ไม่รู้จักจะ throw (ไม่เดา)</li>
+<li>แปลงเบอร์ไทยเป็นรูปแบบสากล (0812345678 → 66812345678), แปลงเงินบาทเป็นสตางค์</li>
+<li>ข้อความ error มีแค่ method, path, status ไม่ใส่ body (กันข้อมูลลูกค้าเข้า log)</li>
+<li><b>Webhook</b> <code>/api/delivery/webhook/grab</code>: ตรวจ header <code>Authorization-Id</code>/<code>Authorization</code> เทียบ credential เรา (Grab ไม่มีลายเซ็น มีแค่ 2 header นี้ จึงบังคับให้ตรงทั้งคู่), กันซ้ำด้วย <code>webhook_events</code> id รูปแบบ <code>grab:{deliveryID}:{status}:{timestamp}</code>, ไม่เขียนทับสถานะปลายทาง (delivered/cancelled/failed) ด้วยสถานะที่มาช้า, ไม่มี credential ตอบ 501</li>
+<li>มี test 29 ข้อใน module delivery (ใช้ mock ของ fetch และ DB)</li>
+</ul>
+<div class="box"><b class="warn">พูดตรงๆ ตอนรีวิว:</b> Grab provider <b>ทดสอบกับ mock เท่านั้น ไม่เคยเรียก sandbox จริง</b> เพราะยังไม่มี credential (ส่งฟอร์มติดต่อ Grab แล้วยังไม่ตอบ) โค้ดเขียนจากเอกสารของ Grab ข้อสมมติที่ยังต้องยืนยันกับของจริง: หน่วยของ <code>amount</code> (สมมติเป็นบาท), รูปแบบ address ตอนขอราคา (ส่งเป็นข้อความ <code>lat,lng</code>), ขนาดพัสดุเป็นศูนย์ ผมยิง webhook ทดสอบในเครื่อง 9 กรณี (รวมกรณีซ้ำ, header ผิด, สถานะปลายทาง) ผ่านตามคาด ยกเว้นสถานะที่ไม่รู้จักซึ่งตอบ 500 (จุดอ่อนที่รู้แล้ว ควรตอบ 200 แล้ว log) เดโมจะใช้ ManualProvider</div>
+</section>
+
+<section id="qa">
+<h2>8. คำถามที่น่าจะโดน และคำตอบ</h2>
+<div class="q"><b>Q: ทำไมใช้ service role ฝั่งเซิร์ฟเวอร์ ไม่ใช้ RLS policy?</b><br>
+A: ระบบนี้ลูกค้าไม่ได้ล็อกอินด้วย Supabase Auth (ใช้ LINE) policy ของ RLS ที่อิง <code>auth.uid()</code> จึงใช้กับลูกค้าไม่ได้ ผมเลือกให้ DB ล็อกทุกประตู (RLS เปิด ไม่มี policy, revoke สิทธิ์ anon/authenticated) แล้วให้ API เป็นด่านเดียวที่ตรวจสิทธิ์ ข้อเสียคือถ้า endpoint ลืมตรวจสิทธิ์ข้อมูลรั่ว จึงบังคับด้วยกฎทีมและ test</div>
+<div class="q"><b>Q: ทำไมเก็บเงินเป็น integer สตางค์?</b><br>
+A: เลี่ยงปัญหาทศนิยมของ float และปัดเศษเพี้ยน การบวกลบเป็นจำนวนเต็มแม่นยำ แล้วมี check constraint <code>total = subtotal + fee + delivery</code> ใน DB ยืนยันอีกชั้น</div>
+<div class="q"><b>Q: ป้องกันการจ่ายซ้ำ/ทำซ้ำอย่างไร?</b><br>
+A: ใช้ constraint ของ DB เป็นตัวตัดสิน: partial unique index (verified ได้ 1 ต่อออเดอร์), <code>slip_ref</code> unique, <code>refunds/settlements.order_id</code> unique, <code>webhook_events.id</code> primary key ไม่ใช้ "ตรวจก่อนแล้วค่อยเขียน" ที่แข่งกันได้</div>
+<div class="q"><b>Q: ทำไมไม่เก็บไฟล์ใน DB?</b><br>
+A: ดูหัวข้อ 4 เก็บใน Storage (private) เก็บ path ใน <code>text</code> ลูกค้าอัปโหลดตรงด้วย signed URL ร้านดาวน์โหลดผ่าน signed URL อายุสั้น ลบอัตโนมัติ 7 วัน</div>
+<div class="q"><b>Q: ถ้าร้านแก้ราคาหลังลูกค้าสั่งแล้ว?</b><br>
+A: ออเดอร์เก็บ snapshot ราคาและบริการเสริมไว้ในแถวของตัวเอง (<code>order_services</code>) การแก้ราคาร้านภายหลังไม่กระทบออเดอร์เก่า</div>
+<div class="q"><b>Q: เปลี่ยนผู้ให้บริการส่งของทำอย่างไร?</b><br>
+A: ตั้ง env <code>DELIVERY_PROVIDER</code> ตัวอื่นของระบบเรียกผ่าน interface เดียว ไม่ต้องแก้โค้ดส่วนอื่น</div>
+<div class="q"><b>Q: ทำไมมี enum ใน DB ด้วย ไม่ใช้แค่ TypeScript?</b><br>
+A: TypeScript ตรวจเฉพาะตอนคอมไพล์ DB ตรวจตอนเขียนจริงทุกครั้ง (รวมสคริปต์/SQL ที่ไม่ผ่านโค้ดเรา) และมี test เทียบ schema กับ type ให้ตรงกัน</div>
+<div class="q"><b>Q: ใครเรียก <code>transition()</code> และทำไมต้องผ่านตัวเดียว?</b><br>
+A: เป็นของพลุ/อาร์ม หลักการคือสถานะออเดอร์มีกติกาว่าไปต่อทางไหนได้ จึงรวมไว้ที่เดียวเพื่อไม่ให้ที่อื่นข้ามขั้นตอน (เช่นข้ามจ่ายเงิน) migration ของอาร์มทำให้เปลี่ยนสถานะ+เงินอยู่ใน transaction เดียว</div>
+</section>
+
+<section id="honest">
+<h2>9. ข้อจำกัดที่ต้องพูดตรงๆ (อย่าให้ผู้รีวิวจับได้ก่อน)</h2>
+<div class="box">
+<ul>
+<li><b>Grab</b>: ทดสอบด้วย mock เท่านั้น ยังไม่มี credential ไม่เคยเรียก sandbox จริง</li>
+<li><b>Migration <code>atomic_order_finance</code></b>: apply ขึ้น production แล้ว แต่ <b>ยังไม่ได้ทดสอบกับ DB จริง</b> (เป็น additive function ไม่แตะข้อมูลเดิม)</li>
+<li><b>การชำระเงินจริง</b>: ยังไม่ได้ลองทั้ง flow เพราะยังไม่ได้ตั้ง <code>PLATFORM_PROMPTPAY_ID</code> บน Vercel ระบบจึงแจ้งว่ายังไม่พร้อมรับชำระ ส่วน flow คืนเงินก็ยังไม่ได้ทดสอบจริง</li>
+<li><b>แจ้งเตือนลูกค้า (Z6)</b>: <code>notify()</code> + Flex message ยังเป็น stub, Web Push (Z12) ยังไม่ทำ</li>
+<li><b>delivery ยังไม่ต่อกับ <code>transition</code></b>: <code>applyDeliveryUpdate</code> เปลี่ยนสถานะงานส่งได้ แต่ยังไม่ดันออเดอร์ไป <code>in_transit</code>/<code>completed</code> และยังไม่แจ้งลูกค้า</li>
+<li><b>Webhook Grab สถานะแปลก</b>: ตอบ 500 แทน 200 (จุดอ่อนที่รู้ ยังไม่ได้แก้)</li>
+<li><b>ยังไม่ได้ทดสอบ end-to-end บน LINE จริง</b> (Z8) และยังไม่ได้ให้ reviewer agent ตรวจงาน Z7/Z11 ตามกฎ DoD ใน CLAUDE.md</li>
+<li><b>ความลับ</b>: ควร reissue LINE channel secret ก่อนเดโม</li>
+<li><b>ข้อมูลทดสอบบน production</b>: มีออเดอร์ PG-0010 และข้อมูลที่เกี่ยวข้องค้างอยู่ ต้องลบหลังทดสอบ</li>
+</ul>
+</div>
+<p>ท่าทีที่แนะนำ: บอกว่า "ส่วนที่ทดสอบกับของจริงแล้ว" คืออะไร และ "ส่วนที่เป็น mock" คืออะไร ตามกฎข้อ 9 ของโปรเจกต์ที่ให้รายงานตรงๆ ว่าอะไร mock</p>
+</section>
+
+</main>
+<footer>PrintGo · สรุปจากโค้ดจริงใน repo ณ วันที่ 13 พ.ย. 2026</footer>
+</body>
+</html>
